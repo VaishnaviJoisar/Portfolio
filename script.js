@@ -1,51 +1,83 @@
 document.addEventListener('DOMContentLoaded', () => {
   // ==========================================
-  // DYNAMIC IDE TAB SWITCHER
+  // DYNAMIC INTERACTIVE TERMINAL
   // ==========================================
-  const tabs = document.querySelectorAll('.ide-tab');
-  const codeContent = document.getElementById('ide-code');
+  const terminalContent = document.getElementById('terminal-content');
+  const actionButtons = document.querySelectorAll('.term-action-btn');
 
-  const tabContents = {
-    'bio.ts': `<span class="code-keyword">const</span> <span class="code-variable">developer</span> = {<br>
-&nbsp;&nbsp;name: <span class="code-string">'Devangi Joshi'</span>,<br>
-&nbsp;&nbsp;role: <span class="code-string">'Full Stack Engineer'</span>,<br>
-&nbsp;&nbsp;focus: [<span class="code-string">'Distributed Systems'</span>, <span class="code-string">'UI Performance'</span>],<br>
-&nbsp;&nbsp;philosophy: <span class="code-string">'Write plain code, test daily.'</span><br>
-};`,
-    'stack.json': `{<br>
-&nbsp;&nbsp;<span class="code-property">"languages"</span>: [<span class="code-string">"TypeScript"</span>, <span class="code-string">"JavaScript"</span>, <span class="code-string">"Python"</span>, <span class="code-string">"Java"</span>, <span class="code-string">"HTML/CSS"</span>],<br>
-&nbsp;&nbsp;<span class="code-property">"frameworks"</span>: [<span class="code-string">"React"</span>, <span class="code-string">"Node.js"</span>, <span class="code-string">"Next.js"</span>, <span class="code-string">"Express"</span>, <span class="code-string">"Django"</span>, <span class="code-string">"Tailwind"</span>],<br>
-&nbsp;&nbsp;<span class="code-property">"infrastructure"</span>: [<span class="code-string">"Git"</span>, <span class="code-string">"Docker"</span>, <span class="code-string">"PostgreSQL"</span>, <span class="code-string">"MongoDB"</span>, <span class="code-string">"AWS"</span>]<br>
-}`,
-    'experience.yaml': `<span class="code-comment"># Current position</span><br>
-<span class="code-property">current</span>:<br>
-&nbsp;&nbsp;role: <span class="code-string">Full Stack Developer</span><br>
-&nbsp;&nbsp;company: <span class="code-string">TechNova Solutions</span><br>
-&nbsp;&nbsp;period: <span class="code-string">2023 - Present</span><br>
-<br>
-<span class="code-comment"># Previous position</span><br>
-<span class="code-property">previous</span>:<br>
-&nbsp;&nbsp;role: <span class="code-string">Frontend Developer Intern</span><br>
-&nbsp;&nbsp;company: <span class="code-string">PixelCraft Studio</span><br>
-&nbsp;&nbsp;period: <span class="code-string">2022 - 2023</span>`
+  const commands = {
+    'cat about.txt': `Devangi Joshi is a full stack developer focused on building solid software. Comfortable across frontend and backend, she focuses on writing maintainable code and shipping things that actually solve problems.`,
+    'npm run dev': `> devangi-joshi@3.0.0 dev
+> vite
+
+  VITE v4.3.9  ready in 118 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+  ➜  press h to show help`,
+    'git status': `On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean`,
+    'clear': ``
   };
 
-  if (tabs && codeContent) {
-    tabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        // Remove active class from all tabs
-        tabs.forEach(t => t.classList.remove('active'));
-        
-        // Add active class to clicked tab
-        tab.classList.add('active');
-        
-        // Get the filename and swap the code content
-        const file = tab.getAttribute('data-file');
-        if (tabContents[file]) {
-          codeContent.innerHTML = tabContents[file];
+  function runTerminalCommand(commandText) {
+    if (!terminalContent) return;
+
+    // Handle clear immediately
+    if (commandText === 'clear') {
+      terminalContent.innerHTML = '';
+      return;
+    }
+
+    // Disable all action buttons during typing animation
+    actionButtons.forEach(btn => btn.disabled = true);
+
+    // Create new line for prompt
+    const promptLine = document.createElement('div');
+    promptLine.innerHTML = `<span class="term-prompt">guest@devangi-joshi:~$</span> <span class="term-command"></span>`;
+    terminalContent.appendChild(promptLine);
+
+    const commandSpan = promptLine.querySelector('.term-command');
+    let charIndex = 0;
+
+    function typeChar() {
+      if (charIndex < commandText.length) {
+        commandSpan.textContent += commandText.charAt(charIndex);
+        charIndex++;
+        setTimeout(typeChar, 30);
+      } else {
+        // Typing done, append result
+        const outputLine = document.createElement('pre');
+        outputLine.className = 'term-output';
+        outputLine.textContent = commands[commandText] || 'Command not found.';
+        terminalContent.appendChild(outputLine);
+
+        // Scroll to the bottom of terminal
+        terminalContent.scrollTop = terminalContent.scrollHeight;
+
+        // Re-enable action buttons
+        actionButtons.forEach(btn => btn.disabled = false);
+      }
+    }
+
+    typeChar();
+  }
+
+  // Bind clicks to terminal action buttons
+  if (actionButtons && terminalContent) {
+    actionButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cmd = btn.getAttribute('data-cmd');
+        if (cmd) {
+          runTerminalCommand(cmd);
         }
       });
     });
+
+    // Run initial intro message
+    runTerminalCommand('cat about.txt');
   }
 
   // ==========================================
