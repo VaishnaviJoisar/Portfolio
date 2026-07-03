@@ -6,8 +6,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const actionButtons = document.querySelectorAll('.term-action-btn');
 
   const commands = {
-    'cat about.txt': `Devangi Joshi is a full stack developer focused on building solid software. Comfortable across frontend and backend, she focuses on writing maintainable code and shipping things that actually solve problems.`,
-    'npm run dev': `> devangi-joshi@3.0.0 dev
+    'cat about.txt': `Vaishnavi Joisar is a full stack developer focused on building solid software. Comfortable across frontend and backend, she focuses on writing maintainable code and shipping things that actually solve problems.`,
+    'npm run dev': `> vaishnavi-joisar@3.0.0 dev
 > vite
 
   VITE v4.3.9  ready in 118 ms
@@ -36,7 +36,7 @@ nothing to commit, working tree clean`,
 
     // Create new line for prompt
     const promptLine = document.createElement('div');
-    promptLine.innerHTML = `<span class="term-prompt">guest@devangi-joshi:~$</span> <span class="term-command"></span>`;
+    promptLine.innerHTML = `<span class="term-prompt">guest@vaishnavi-joisar:~$</span> <span class="term-command"></span>`;
     terminalContent.appendChild(promptLine);
 
     const commandSpan = promptLine.querySelector('.term-command');
