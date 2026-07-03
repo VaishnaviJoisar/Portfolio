@@ -1,4 +1,4 @@
-# Devangi Joshi Portfolio
+# Vaishnavi Joisar Portfolio
 
 This repository contains a personal portfolio website for Devangi Joshi, a full stack developer. The site is a simple static project built with HTML, CSS, and JavaScript.
 
